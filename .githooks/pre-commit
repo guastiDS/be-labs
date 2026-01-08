@@ -1,0 +1,7 @@
+#!/bin/sh
+
+# Pre-commit hook disabled - all checks moved to pre-push for better developer experience
+# This allows fast commits during development
+
+echo "💨 Fast commit enabled - quality checks will run at push time"
+exit 0

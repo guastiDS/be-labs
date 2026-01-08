@@ -1,0 +1,6 @@
+apps:
+  RandomApp:
+    GET:
+      # /private or app/private was added internally
+      # paths that didn´t start with /private or APP_NAME/private are blocked
+      - /api/settings

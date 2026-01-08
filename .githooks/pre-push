@@ -1,0 +1,49 @@
+#!/bin/sh
+
+# Comprehensive pre-push hook - single quality gate before sharing code
+# This hook is called with the following parameters:
+# $1 -- Name of the remote to which the push is being done
+# $2 -- URL to which the push is being done
+
+remote="$1"
+url="$2"
+
+echo "🚀 Running comprehensive pre-push validation..."
+
+# Change to the repository root directory
+cd "$(git rev-parse --show-toplevel)"
+
+# Step 1: Run full test suite
+echo "🧪 Running full test suite..."
+if ! make test; then
+    echo "❌ Tests failed. Please fix the failing tests and try again."
+    exit 1
+fi
+echo "✅ All tests passed"
+
+# Step 2: Auto-fix formatting and linting
+echo "🎨 Running formatter and auto-fix linter..."
+if ! make lint-fix; then
+    echo "❌ Auto-fix failed. Please check the issues and try again."
+    exit 1
+fi
+echo "✅ Code formatted and auto-fixes applied"
+
+# Step 3: Generate swagger documentation
+echo "📖 Generating Swagger documentation..."
+if ! make swagger; then
+    echo "❌ Swagger generation failed. Please fix the issues and try again."
+    exit 1
+fi
+
+# Verify that swagger generation (and previous steps) did not leave uncommitted changes
+if ! git diff --quiet; then
+    echo "❌ Swagger documentation (or other files) were modified by the pre-push hook."
+    echo "   Please review the changes, commit the updated files (e.g., 'make swagger' output),"
+    echo "   and then push again."
+    exit 1
+fi
+
+echo "✅ Swagger documentation is up to date"
+echo "🎉 All quality checks passed! Code is ready to share 🚀"
+exit 0

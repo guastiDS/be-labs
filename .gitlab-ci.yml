@@ -1,0 +1,50 @@
+
+include:
+  - project: 'instituto-cepedi/projeto-tupi/yby-template-pipelines'
+    ref: v2.0
+    file: '/template/lambda/.gitlab-ci.yml'
+    token: $GITLAB_TOKEN
+
+stages:
+- prepare
+- build
+# - migration
+- deploy
+
+variables:
+  AWS_REGION: "us-east-2"
+
+build-lambda:
+  extends: .build-lambda
+  stage: build
+  only:
+    - develop
+    - main
+
+# migration-lambda:
+#   extends: .run-migrations
+#   stage: migration
+#   environment:
+#     name: $CI_ENVIRONMENT_NAME 
+#   rules:
+#     - if: $CI_COMMIT_BRANCH == "main"
+#       variables:
+#         CI_ENVIRONMENT_NAME: "production"
+#     - if: $CI_COMMIT_BRANCH == "develop"
+#       variables:
+#         CI_ENVIRONMENT_NAME: "development"
+
+create-update-lambda:
+  extends: .create-update-lambda
+  dependencies:
+    - build-lambda
+  stage: deploy
+  environment:
+    name: $CI_ENVIRONMENT_NAME 
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      variables:
+        CI_ENVIRONMENT_NAME: "production"
+    - if: $CI_COMMIT_BRANCH == "develop"
+      variables:
+        CI_ENVIRONMENT_NAME: "development"

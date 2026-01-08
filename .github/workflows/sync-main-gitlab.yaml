@@ -1,0 +1,39 @@
+name: Sync MAIN with GitLab on Merge 
+
+on:
+  pull_request:
+    types:
+      - closed
+    branches:
+      - main  # Sincroniza apenas quando um PR para a main é fechado
+
+jobs:
+  sync:
+    if: github.event.pull_request.merged == true  # Executa apenas se o PR foi mergeado
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout GitHub repository
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0  # Clona o repositório com o histórico completo
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "Tupi Fintech"
+          git config --global user.email "tupi@tupifintech.com"
+
+      - name: Add GitLab remote
+        run: |
+          git remote add gitlab https://oauth2:${{ secrets.GITLAB_TOKEN }}@gitlab.positivolabs.com.br/instituto-cepedi/projeto-tupi/${{ github.event.repository.name }}.git
+
+      - name: Reset completo para o estado do GitHub
+        run: |
+          git fetch gitlab main
+          git checkout -B main gitlab/main  # Cria branch baseado no GitLab
+          git reset --hard origin/main  # Descarta TODAS as alterações do GitLab, mantendo apenas GitHub
+          git clean -fd  # Remove arquivos não rastreados
+
+      - name: Push forçado para GitLab
+        run: |
+          git push gitlab main --force

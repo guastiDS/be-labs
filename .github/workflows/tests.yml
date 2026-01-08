@@ -1,0 +1,65 @@
+name: TEST
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+
+jobs:
+  test:
+    name: tests
+    runs-on: ubuntu-latest
+    env:
+      GOPRIVATE: "github.com/tupi-fintech/*"
+      GITHUB_TOKEN: ${{ secrets.TUPI_FINTECH_GITHUB_TOKEN }}
+    permissions:
+      pull-requests: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+
+      - run: git config --global url.https://$GITHUB_TOKEN:x-oauth-basic@github.com/.insteadOf https://github.com/
+
+      - name: Running Test
+        id: run_tests
+        run: |
+          test_output="test_results.log"
+
+          echo "Running tests..."
+          set +e
+          make test >> $test_output
+          exit_code=$?
+          set -e
+
+          echo "test_result<<EOF" >> $GITHUB_OUTPUT
+          cat $test_output >> $GITHUB_OUTPUT                
+          echo "EOF" >> $GITHUB_OUTPUT
+          
+          cat $test_output
+          rm -f $test_output
+          exit $exit_code
+
+      - uses: marocchino/sticky-pull-request-comment@v2
+        if: failure()
+        with:
+          header: test
+          message: |
+            ```
+            Tests failed with the following output:
+            ${{ steps.run_tests.outputs.test_result || 'No test output available' }}
+            ```
+
+      - uses: marocchino/sticky-pull-request-comment@v2
+        if: success()
+        with:
+          header: test
+          message: |
+            ```
+            All tests passed successfully!
+            ```
+

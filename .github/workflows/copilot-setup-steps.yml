@@ -1,0 +1,53 @@
+name: "Copilot Setup Steps"
+
+on:
+  workflow_dispatch:
+#   push:
+#     paths:
+#       - .github/workflows/copilot-setup-steps.yml
+#   pull_request:
+#     paths:
+#       - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  # The job MUST be called `copilot-setup-steps` or it will not be picked up by Copilot.
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Verify dependencies
+        run: go mod verify
+
+      - name: Run linter
+        run: |
+          go vet ./...
+          go fmt ./...
+
+      - name: Run tests
+        run: go test -race -v ./...
+
+      - name: Build API server
+        run: go build -o bin/api ./cmd/api
+
+      - name: Build Lambda handler
+        run: go build -o bin/lambda ./cmd/lambda
+
+      - name: Check for security issues
+        run: |
+          # Install gosec if not available
+          go install github.com/securecodewarrior/gosec/v2/cmd/gosec@latest || true
+          # Run security scan if gosec is available
+          gosec -quiet ./... || echo "Security scan completed with warnings"

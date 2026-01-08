@@ -1,0 +1,35 @@
+name: SANDBOX - Docker
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches:
+      # - main
+      # - develop
+
+jobs:
+  deploy_on_k8s:
+    uses: tupi-fintech/actions-reusable-workflows/.github/workflows/deploy-backend.yml@main
+    with:
+      # tribe: tribe
+      # squad: squad
+      # vault-secret-path: production/tribe/squad/repo
+      environment: production
+      # migration-enabled: true
+      # container-port: 8000
+      # probe-readiness-path: /health
+      # probe-liveness-path: /health
+      github-sha: ${{ github.sha }}
+      repository-name: ${{ github.event.repository.name }}
+      application-name: ${{ github.event.repository.name }}
+      application-domain: ${{ github.event.repository.name }}.tupifintech.com
+    secrets:
+      docker-build-extra-args: -f build/Dockerfile --build-arg GITHUB_TOKEN=${{ secrets.TUPI_FINTECH_GITHUB_TOKEN }}
+      github-org: ${{ secrets.TUPI_FINTECH_ORG }}
+      docker-registry: ${{ secrets.DOCKER_REGISTRY_PRODUCTION }}
+      # tupi-fintech-github-token: ${{ secrets.TUPI_FINTECH_GITHUB_TOKEN }}
+      # ecr-aws-role-to-assume: ${{ secrets.AWS_GITHUB_ROLE_PRODUCTION }}
+      # k8s-aws-region: ${{ secrets.AWS_DEFAULT_REGION_DEVOPSPROD }}
+      # k8s-role-to-assume: ${{ secrets.AWS_GITHUB_ROLE_DEVOPSPROD }}
+      # argocd-username: ${{ secrets.ARGOCD_USERNAME }}
+      # argocd-password: ${{ secrets.ARGOCD_PASSWORD }}

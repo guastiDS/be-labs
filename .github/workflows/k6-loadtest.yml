@@ -1,0 +1,17 @@
+name: "K6 Load Test"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    env:
+      API_BASE_URL: https://${{ github.event.repository.name }}.tupifintech.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - uses: grafana/run-k6-action@v1
+        with:
+          path: |
+            ./loadtest/script.js

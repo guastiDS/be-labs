@@ -1,0 +1,19 @@
+name: Production - Lambda Deploy
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches:
+  #     - main
+
+jobs:
+  deploy_on_lambda:
+    uses: tupi-fintech/yby-actions-reusable-workflows/.github/workflows/deploy-lambda.yml@main
+    with:
+      repository-name: ${{ github.event.repository.name }}
+    secrets:
+      tupi-fintech-github-token: ${{ secrets.TUPI_FINTECH_GITHUB_TOKEN }}
+      aws-role-ro-assume: ${{ secrets.AWS_ROLE_TO_ASSUME_PRODUCTION_YBY }}
+      lambda-role: ${{ secrets.LAMBDA_ROLE_PRODUCTION_YBY }}
+      aws-subnet: ${{ secrets.AWS_SUBNET_PRODUCTION_YBY }}
+      aws-lambda-security-group: ${{ secrets.AWS_LAMBDA_SECURITY_GROUP_YBY }}

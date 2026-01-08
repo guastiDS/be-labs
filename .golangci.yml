@@ -1,0 +1,106 @@
+version: "2"
+run:
+  tests: false
+output:
+  formats:
+    text:
+      path: stdout
+linters:
+  enable:
+    - bodyclose
+    - depguard
+    - dogsled
+    - dupword
+    - durationcheck
+    - errchkjson
+    - gocognit
+    - goconst
+    - gocritic
+    - gocyclo
+    - gosec
+    - loggercheck
+    - misspell
+    - nakedret
+    - nilerr
+    - nolintlint
+    - perfsprint
+    - prealloc
+    - reassign
+    - revive
+    - thelper
+    - tparallel
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+    - wsl_v5
+  settings:
+    wsl_v5:
+      allow-first-in-block: true
+      allow-whole-block: false
+      branch-max-lines: 2 
+    depguard:
+      rules:
+        main:
+          deny:
+            - pkg: io/ioutil
+              desc: The io/ioutil package has been deprecated, see https://go.dev/doc/go1.16#ioutil
+    gocyclo:
+      min-complexity: 16
+    govet:
+      enable:
+        - shadow
+      settings:
+        shadow:
+          strict: true
+    revive:
+      rules:
+        - name: import-shadowing
+          severity: warning
+          disabled: false
+        - name: empty-block
+          severity: warning
+          disabled: false
+        - name: empty-lines
+          severity: warning
+          disabled: false
+        - name: use-any
+          severity: warning
+          disabled: false
+  exclusions:
+    generated: lax
+    rules:
+      - linters:
+          - govet
+        text: 'shadow: declaration of "err" shadows declaration at'
+      - linters:
+          - revive
+        text: func name will be used as test\.Test.* by other packages, and that stutters; consider calling this
+      - linters:
+          - revive
+        text: 'package-comments: should have a package comment'
+      - linters:
+          - errcheck
+          - gosec # ignore gosec errors in test files
+        path: _test\.go
+      - linters:
+          - staticcheck
+        text: 'ST1000: at least one file in a package should have a package comment'
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

@@ -1,0 +1,20 @@
+name: "GoLangCI-Lint"
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  call-linting-workflow:
+    name: "Reusable lint"
+    uses: tupi-fintech/yby-actions-reusable-workflows/.github/workflows/reusable-lint.yml@main
+    with:
+      package-path: './'
+    secrets:
+      tupi-fintech-github-token: ${{ secrets.TUPI_FINTECH_GITHUB_TOKEN }}
